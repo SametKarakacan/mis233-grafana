@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        plugin: [panel, datasource]
+        plugin: [panel, datasource, insight-panel, gauge-panel]
     defaults:
       run:
         working-directory: ${{ matrix.plugin }}

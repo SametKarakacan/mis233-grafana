@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "panel",
+  "name": "Samet Threshold Gauge",
+  "id": "sametkarakacan-gauge-panel",
+  "info": {
+    "keywords": [
+      "panel",
+      "gauge",
+      "mis233"
+    ],
+    "description": "Arc gauge with warning/critical bands and a sparkline - developed by Samet Kaan Karakaçan",
+    "author": {
+      "name": "Samet Kaan Karakaçan",
+      "url": "https://github.com/SametKarakacan"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=13.2.0",
+    "plugins": []
+  }
+}

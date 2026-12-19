@@ -6,7 +6,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 41,
-  "version": 1,
+  "version": 2,
   "time": {
     "from": "now-1h",
     "to": "now"
@@ -26,7 +26,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "### MIS 233 Final Project — Samet Kaan Karakaçan (2022502147)\nCustom **panel plugin** (`sametkarakacan-name-panel`, with in-browser AI forecast & anomaly detection) and custom **data source plugin** (`sametkarakacan-live-datasource`: REST JSON, CSV, WebSocket live stream, mock). Hover a chart for values, click to pin a point, click a legend item to hide a series."
+        "content": "### MIS 233 Final Project — Samet Kaan Karakaçan (2022502147)\nThree **panel plugins** — the main chart `sametkarakacan-name-panel` (with in-browser AI forecast & anomaly detection), `sametkarakacan-insight-panel` (AI KPI cards) and `sametkarakacan-gauge-panel` — and a **data source plugin** `sametkarakacan-live-datasource` (REST JSON, CSV, WebSocket live stream, mock). Hover a chart for values, click to pin a point, click a legend item to hide a series."
       }
     },
     {
@@ -285,6 +285,125 @@
         "tooltip": {
           "mode": "single"
         }
+      }
+    },
+    {
+      "id": 6,
+      "type": "sametkarakacan-insight-panel",
+      "title": "AI Insight — additional panel plugin",
+      "description": "Second panel plugin: one KPI card per series with the in-browser AI forecast, anomaly count and model-vs-baseline quality.",
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 0,
+        "y": 33
+      },
+      "datasource": {
+        "type": "sametkarakacan-live-datasource",
+        "uid": "samet-live"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "sametkarakacan-live-datasource",
+            "uid": "samet-live"
+          },
+          "mode": "rest",
+          "metric": "cpu",
+          "points": 300,
+          "transform": "none",
+          "format": "timeseries"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "sametkarakacan-live-datasource",
+            "uid": "samet-live"
+          },
+          "mode": "rest",
+          "metric": "temperature",
+          "points": 300,
+          "transform": "none",
+          "format": "timeseries"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "sametkarakacan-live-datasource",
+            "uid": "samet-live"
+          },
+          "mode": "rest",
+          "metric": "requests",
+          "points": 300,
+          "transform": "none",
+          "format": "timeseries"
+        }
+      ],
+      "options": {
+        "horizon": 20,
+        "sensitivity": 3.5,
+        "maxCards": 4,
+        "showQuality": true
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "sametkarakacan-gauge-panel",
+      "title": "Threshold Gauge — additional panel plugin",
+      "description": "Third panel plugin: arc gauges with warning/critical bands and a sparkline.",
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 14,
+        "y": 33
+      },
+      "datasource": {
+        "type": "sametkarakacan-live-datasource",
+        "uid": "samet-live"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "sametkarakacan-live-datasource",
+            "uid": "samet-live"
+          },
+          "mode": "rest",
+          "metric": "cpu",
+          "points": 300,
+          "transform": "none",
+          "format": "timeseries"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "sametkarakacan-live-datasource",
+            "uid": "samet-live"
+          },
+          "mode": "rest",
+          "metric": "temperature",
+          "points": 300,
+          "transform": "none",
+          "format": "timeseries"
+        }
+      ],
+      "options": {
+        "reducer": "last",
+        "min": 0,
+        "max": 100,
+        "warning": 70,
+        "critical": 90,
+        "showSparkline": true,
+        "maxGauges": 4
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
       }
     }
   ]

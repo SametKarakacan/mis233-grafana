@@ -2,11 +2,13 @@
 
 **Samet Kaan Karakaçan** · 2022502147 · MIS 233, Boğaziçi University, Fall 2026 · GitHub: [SametKarakacan](https://github.com/SametKarakacan)
 
-This project contains two Grafana plugins and a small server that feeds them data:
+This project contains four Grafana plugins (three panels and one data source) and a small server that feeds them data:
 
 | Folder | What it is |
 |---|---|
 | [`panel/`](panel) | **Panel plugin** `sametkarakacan-name-panel`. A time-series chart with line, area and bar modes, a threshold, hover tooltips, pinned points, a legend, statistics, and **in-browser AI forecasting and anomaly detection**. It shows *"Developed by Samet Kaan Karakaçan"* on every panel. |
+| [`insight-panel/`](insight-panel) | **Additional panel plugin** `sametkarakacan-insight-panel`. One KPI card per series with the last value, its change against the mean, the AI forecast ± interval, the anomaly count and the model-vs-baseline quality, plus a sparkline. It uses the same in-browser forecaster as the main panel. |
+| [`gauge-panel/`](gauge-panel) | **Additional panel plugin** `sametkarakacan-gauge-panel`. Arc gauges with warning and critical bands; the value is reduced with last / mean / max / min, and there is a sparkline under each gauge. |
 | [`datasource/`](datasource) | **Data source plugin** `sametkarakacan-live-datasource`. It reads REST JSON, CSV and **WebSocket live streams**, and can also generate mock data. It has query parameters, transforms (moving average, rate), table or time-series output, error handling and a connection test. |
 | [`ws-server/`](ws-server) | A demo metrics server (Node.js + `ws`). It serves REST history (`/api/series`, JSON or CSV) and pushes live points over WebSocket (`/live`). |
 | [`provisioning/`](provisioning) | Pre-configured data sources and the demo dashboard `MIS 233 — Samet Kaan Karakaçan` (dashboard JSON: [`provisioning/dashboards/mis233.json`](provisioning/dashboards/mis233.json)). |
@@ -32,9 +34,8 @@ flowchart LR
 Requirements: **Docker** (Docker Desktop on Windows/macOS) and **Node.js 22+** (on Windows, use Node inside WSL 2 Ubuntu).
 
 ```bash
-# 1) build both plugins
-cd panel && npm install && npm run build && cd ..
-cd datasource && npm install && npm run build && cd ..
+# 1) build the four plugins
+for p in panel datasource insight-panel gauge-panel; do (cd $p && npm install && npm run build); done
 
 # 2) start Grafana + the metrics server
 docker compose up
@@ -50,6 +51,8 @@ To change the code while Grafana is running, use `npm run dev` inside `panel/` o
 ```bash
 cd panel      && npm run typecheck && npm run lint && npm run test:ci   # 21 tests
 cd datasource && npm run typecheck && npm run lint && npm run test:ci   # 17 tests
+cd insight-panel && npm run test:ci                                     # 2 tests
+cd gauge-panel   && npm run test:ci                                     # 6 tests
 cd ws-server  && npm install && npm test                                # 6 tests
 ```
 
@@ -66,6 +69,8 @@ The same checks run on GitHub Actions on every push ([`.github/workflows/ci.yml`
 | Requests/s: CSV + moving average + threshold | our data source, CSV mode, 2 queries | area mode, threshold highlight, AI flags the outages |
 | TestData random walk | Grafana's built-in TestData | our panel in bar mode with an existing data source |
 | Temperature | our data source | our data source in Grafana's **core** time-series panel |
+| AI Insight | our data source, 3 metrics | second panel plugin: AI KPI cards |
+| Threshold Gauge | our data source, 2 metrics | third panel plugin: gauges with threshold bands |
 
 ## Panel plugin features
 
@@ -145,10 +150,10 @@ These numbers come from the generated demo data and will vary slightly with the 
 | Datasource ops | 5 | REST and CSV parsing, moving average / rate, time series or table, query parameters, variables, error handling |
 | Datasource add | 5 | `datasource/`, a new data source plugin |
 | Panel ops | up to 15 | real query data, 3 draw modes, 12 options, tooltip, pinning, legend toggle, threshold, stats, responsive layout |
-| Additional panel | 1 | Grafana's core time-series panel using our data source (if counted) |
+| Additional panel | 2 | two extra panel plugins: `insight-panel` (AI KPI cards) and `gauge-panel` (threshold gauges) |
 | AI | up to 10 | in-browser deep-ensemble forecast, uncertainty band, robust anomaly detection, baseline evaluation |
 | WebSocket | 5 | `ws-server` `/live` and live mode of the data source |
-| Test | 1 | 44 automated tests (Jest and node:test) plus CI |
+| Test | 1 | 52 automated tests (Jest and node:test) plus CI |
 | GitHub | 1 | this repository |
 | Documentation | 1 | this README |
 | Good code | 1–3 | TypeScript, lint-clean, modules separated (lib / ai / components), CI |
@@ -171,6 +176,8 @@ datasource/src/
   datasource.ts                REST / CSV / WebSocket / mock, test connection
   transform.ts                 parsing, transforms, data frames
   components/                  query and config editors
+insight-panel/src/             AI KPI cards (reuses the forecaster)
+gauge-panel/src/               threshold gauges
 ws-server/
   server.js, signals.js        REST + WebSocket server, deterministic demo signals
 ```
