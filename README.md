@@ -10,6 +10,7 @@ This project contains four Grafana plugins (three panels and one data source) an
 | [`insight-panel/`](insight-panel) | **Additional panel plugin** `sametkarakacan-insight-panel`. One KPI card per series with the last value, its change against the mean, the AI forecast ± interval, the anomaly count and the model-vs-baseline quality, plus a sparkline. It uses the same in-browser forecaster as the main panel. |
 | [`gauge-panel/`](gauge-panel) | **Additional panel plugin** `sametkarakacan-gauge-panel`. Arc gauges with warning and critical bands; the value is reduced with last / mean / max / min, and there is a sparkline under each gauge. |
 | [`datasource/`](datasource) | **Data source plugin** `sametkarakacan-live-datasource`. It reads REST JSON, CSV and **WebSocket live streams**, and can also generate mock data. It has query parameters, transforms (moving average, rate), table or time-series output, error handling and a connection test. |
+| [`superset-plugin/`](superset-plugin) | **Superset chart plugin** (Superset track). It was generated with the course's `yo @superset-ui/superset` steps, and the chart type is named **Samet Kaan Karakaçan**. It draws a horizontal bar chart of the query result under my name. The folder also explains the four fixes Superset 4.1 needed to build in 2026. |
 | [`ws-server/`](ws-server) | A demo metrics server (Node.js + `ws`). It serves REST history (`/api/series`, JSON or CSV) and pushes live points over WebSocket (`/live`). |
 | [`provisioning/`](provisioning) | Pre-configured data sources and the demo dashboard `MIS 233 — Samet Kaan Karakaçan` (dashboard JSON: [`provisioning/dashboards/mis233.json`](provisioning/dashboards/mis233.json)). |
 
@@ -157,6 +158,7 @@ These numbers come from the generated demo data and will vary slightly with the 
 | GitHub | 1 | this repository |
 | Documentation | 1 | this README |
 | Good code | 1–3 | TypeScript, lint-clean, modules separated (lib / ai / components), CI |
+| Superset | 5 | `superset-plugin/`: chart type "Samet Kaan Karakaçan" running in Superset 4.1 |
 | YouTube | 1 | demo video link below |
 
 **Demo video:** _add YouTube link here_

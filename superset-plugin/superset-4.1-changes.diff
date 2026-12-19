@@ -1,0 +1,100 @@
+diff --git a/Dockerfile b/Dockerfile
+index 92a0c66..0c1680b 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -22,7 +22,7 @@ ARG PY_VER=3.11.12-slim-bookworm
+ 
+ # if BUILDPLATFORM is null, set it to 'amd64' (or leave as is otherwise).
+ ARG BUILDPLATFORM=${BUILDPLATFORM:-amd64}
+-FROM --platform=${BUILDPLATFORM} node:18-bullseye-slim AS superset-node
++FROM --platform=${BUILDPLATFORM} node:18-bookworm-slim AS superset-node
+ 
+ ARG NPM_BUILD_CMD="build"
+ 
+@@ -43,17 +43,17 @@ RUN --mount=type=bind,target=/frontend-mem-nag.sh,src=./docker/frontend-mem-nag.
+ WORKDIR /app/superset-frontend
+ RUN --mount=type=bind,target=./package.json,src=./superset-frontend/package.json \
+   --mount=type=bind,target=./package-lock.json,src=./superset-frontend/package-lock.json \
+-  npm ci
++  mkdir -p /app/superset/static/assets
+ 
+ # Runs the webpack build process
+ COPY superset-frontend /app/superset-frontend
+-RUN npm run ${BUILD_CMD}
++RUN echo "frontend is built by the superset-node container"
+ 
+ # This copies the .po files needed for translation
+ RUN mkdir -p /app/superset/translations
+ COPY superset/translations /app/superset/translations
+ # Compiles .json files from the .po files, then deletes the .po files
+-RUN npm run build-translation
++RUN echo "translation build skipped"
+ RUN rm /app/superset/translations/*/LC_MESSAGES/*.po
+ RUN rm /app/superset/translations/messages.pot
+ 
+@@ -144,21 +144,9 @@ RUN apt-get update -qq \
+ 
+ RUN --mount=type=cache,target=/root/.cache/pip \
+   pip install playwright
+-RUN playwright install-deps
+-RUN playwright install chromium
++RUN echo "playwright deps skipped (only used for report screenshots)"
++RUN echo "chromium skipped"
+ 
+-# Install GeckoDriver WebDriver
+-ARG GECKODRIVER_VERSION=v0.34.0 \
+-  FIREFOX_VERSION=125.0.3
+-
+-RUN apt-get update -qq \
+-  && apt-get install -yqq --no-install-recommends wget bzip2 \
+-  && wget -q https://github.com/mozilla/geckodriver/releases/download/${GECKODRIVER_VERSION}/geckodriver-${GECKODRIVER_VERSION}-linux64.tar.gz -O - | tar xfz - -C /usr/local/bin \
+-  # Install Firefox
+-  && wget -q https://download-installer.cdn.mozilla.net/pub/firefox/releases/${FIREFOX_VERSION}/linux-x86_64/en-US/firefox-${FIREFOX_VERSION}.tar.bz2 -O - | tar xfj - -C /opt \
+-  && ln -s /opt/firefox/firefox /usr/local/bin/firefox \
+-  && apt-get autoremove -yqq --purge wget bzip2 && rm -rf /var/[log,tmp]/* /tmp/* /var/lib/apt/lists/*
+-# Cache everything for dev purposes...
+ 
+ COPY --chown=superset:superset requirements/development.txt requirements/
+ RUN --mount=type=cache,target=/root/.cache/pip \
+diff --git a/docker-compose.yml b/docker-compose.yml
+index de0f12d..caf9c4c 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -27,11 +27,12 @@ x-superset-depends-on: &superset-depends-on
+   - redis
+ x-superset-volumes: &superset-volumes
+   # /app/pythonpath_docker will be appended to the PYTHONPATH in the final container
+-  - ./docker:/app/docker
+-  - ./superset:/app/superset
+-  - ./superset-frontend:/app/superset-frontend
+-  - superset_home:/app/superset_home
+-  - ./tests:/app/tests
++  - ./docker:/app/docker:rw
++  - ./superset:/app/superset:rw
++  - ./superset-frontend:/app/superset-frontend:rw
++  - superset_home:/app/superset_home:rw
++  - ./tests:/app/tests:rw
++  - ./root:/root:rw
+ 
+ x-common-build: &common-build
+   context: .
+diff --git a/superset-frontend/src/visualizations/presets/MainPreset.js b/superset-frontend/src/visualizations/presets/MainPreset.js
+index 72dc915..0b16532 100644
+--- a/superset-frontend/src/visualizations/presets/MainPreset.js
++++ b/superset-frontend/src/visualizations/presets/MainPreset.js
+@@ -17,6 +17,7 @@
+  * under the License.
+  */
+ import { isFeatureEnabled, FeatureFlag, Preset } from '@superset-ui/core';
++import { SupersetPluginChartHelloWorld } from 'superset-plugin-chart-hello-world';
+ import CalendarChartPlugin from '@superset-ui/legacy-plugin-chart-calendar';
+ import ChordChartPlugin from '@superset-ui/legacy-plugin-chart-chord';
+ import CountryMapChartPlugin from '@superset-ui/legacy-plugin-chart-country-map';
+@@ -99,6 +100,7 @@ export default class MainPreset extends Preset {
+       name: 'Legacy charts',
+       presets: [new DeckGLChartPreset()],
+       plugins: [
++        new SupersetPluginChartHelloWorld().configure({ key: 'ext-hello-world' }),
+         new AreaChartPlugin().configure({ key: 'area' }),
+         new BarChartPlugin().configure({ key: 'bar' }),
+         new BigNumberChartPlugin().configure({ key: 'big_number' }),
