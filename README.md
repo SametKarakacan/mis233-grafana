@@ -161,7 +161,7 @@ These numbers come from the generated demo data and will vary slightly with the 
 | Superset | 5 | `superset-plugin/`: chart type "Samet Kaan Karakaçan" running in Superset 4.1 |
 | YouTube | 1 | demo video link below |
 
-**Demo video:** _add YouTube link here_
+**Demo video:** https://youtu.be/mBU72VcjOnU
 
 ---
 
@@ -185,3 +185,7 @@ ws-server/
 ```
 
 Built with [`@grafana/create-plugin`](https://grafana.com/developers/plugin-tools) for Grafana 13.2.
+
+## Note on tools
+
+I used an AI assistant (Claude) while building and documenting this project; I reviewed, ran and tested everything myself.
