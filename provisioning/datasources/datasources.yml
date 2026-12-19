@@ -1,0 +1,18 @@
+apiVersion: 1
+
+datasources:
+  # Grafana's built-in test data source (bonus: "using an existing data source")
+  - name: TestData
+    type: grafana-testdata-datasource
+    uid: testdata
+    isDefault: false
+
+  # Our own data source plugin
+  - name: Samet Live Data
+    type: sametkarakacan-live-datasource
+    uid: samet-live
+    isDefault: true
+    jsonData:
+      apiUrl: http://localhost:8080
+      wsUrl: ws://localhost:8080/live
+      timeoutMs: 5000

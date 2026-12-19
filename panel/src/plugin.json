@@ -1,0 +1,29 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "panel",
+  "name": "Samet Kaan Karakaçan Panel",
+  "id": "sametkarakacan-name-panel",
+  "info": {
+    "keywords": [
+      "panel",
+      "mis233"
+    ],
+    "description": "MIS 233 final project panel plugin - developed by Samet Kaan Karakaçan",
+    "author": {
+      "name": "Samet Kaan Karakaçan",
+      "url": "https://github.com/SametKarakacan"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=13.2.0",
+    "plugins": []
+  }
+}
